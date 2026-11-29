@@ -28,9 +28,8 @@ if (-not $Compiler) {
 }
 if (-not $Compiler) { throw 'Preinstalled Inno Setup 6/7 not found; specify -Compiler with the full ISCC.exe path.' }
 $compilerPath = (Resolve-Path -LiteralPath $Compiler).Path
-$compilerMajor = (Get-Item -LiteralPath $compilerPath).VersionInfo.FileMajorPart
-if ($compilerMajor -notin @(6, 7)) { throw "Unsupported Inno Setup compiler major $compilerMajor; expected 6 or 7." }
-Write-Host "Using $compilerPath (major $compilerMajor)"
+# The .iss preprocessor checks the engine version; ISCC.exe may have no PE version.
+Write-Host "Using $compilerPath"
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Force -Path $output | Out-Null
 $portable = Join-Path $output "librapix-$Version-windows.exe"

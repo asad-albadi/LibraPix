@@ -378,6 +378,8 @@ This file tracks major direct dependencies that shape architecture and maintenan
   - https://jrsoftware.org/ishelp/topic_setup_appid.htm
   - https://jrsoftware.org/ishelp/topic_setup_privilegesrequired.htm
   - https://jrsoftware.org/ishelp/topic_setup_defaultdirname.htm
+  - https://jrsoftware.org/inno-setup/documentation/topic_predefinedvars.htm
+  - https://jrsoftware.org/ishelp/topic_encodever.htm
   - https://www.debian.org/doc/debian-policy/ch-controlfields.html
   - https://rpm.org/docs/4.20.x/manual/spec.html
   - https://docs.appimage.org/packaging-guide/from-source/native-binaries.html

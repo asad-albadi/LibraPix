@@ -53,9 +53,13 @@ class WindowsPackaging(unittest.TestCase):
 
     def test_artifact_and_compiler_contract(self):
         script = (ROOT / "packaging/build-windows.ps1").read_text()
+        installer = (ROOT / "packaging/windows.iss").read_text()
+        self.assertIn("VER < EncodeVer(6,0,0,0)", installer)
+        self.assertIn("VER >= EncodeVer(8,0,0,0)", installer)
+        self.assertNotIn("VersionInfo.FileMajorPart", script)
         for required in ("SHA256SUMS-windows.txt", "librapix-$Version-windows-setup.exe",
                          "librapix-$Version-windows.exe", "Inno Setup $major/ISCC.exe",
-                         "FileMajorPart", "/DAppBinary=$binaryPath", "/DAppVersion=$Version",
+                         "/DAppBinary=$binaryPath", "/DAppVersion=$Version",
                          "/DPackageOutput=$output", "differs from workspace"):
             self.assertIn(required, script)
 

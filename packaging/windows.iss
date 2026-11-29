@@ -1,5 +1,8 @@
 ; Build with build-windows.ps1. No new Rust dependencies.
 ; https://jrsoftware.org/ishelp/topic_setup_privilegesrequired.htm
+#if VER < EncodeVer(6,0,0,0) || VER >= EncodeVer(8,0,0,0)
+  #error Inno Setup 6 or 7 is required
+#endif
 #ifndef AppVersion
   #error AppVersion is required
 #endif

@@ -12,6 +12,7 @@ All notable changes to this project are documented in this file.
 - Documented packaging ownership, user-data preservation, external video tools, platform scope, and validation boundaries in ADR 0026 and the packaging guide.
 
 ### Fixed
+- Validate Inno Setup's engine version in its preprocessor rather than relying on missing executable version metadata.
 - Kept case-insensitive tag ordering compatible with current stable Clippy and made installer safety-contract assertions robust to PowerShell's colored, wrapped CI output.
 
 ## [0.7.0] - 2026-11-11

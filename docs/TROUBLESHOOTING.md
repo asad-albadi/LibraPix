@@ -1,12 +1,22 @@
 # Troubleshooting
 
+## Windows packaging rejects a valid Inno compiler as version zero
+
+- Symptoms: packaging stops with `Unsupported Inno Setup compiler major 0`.
+- Confirmed cause: the runner's `ISCC.exe` has no usable PE file-version major;
+  that field does not identify the compiler engine reliably.
+- Resolution: validate the supported engine range with Inno's predefined `VER`
+  and `EncodeVer` in the installer preprocessor, not executable file metadata.
+- Prevention: keep the compiler guard in the recipe and exercise real compilation
+  on the hosted Windows runner.
+
 ## Packaging CI guard tests fail despite a correct refusal
 
 - Symptoms: Windows installer guard tests fail on the Linux runner even though
   the script correctly refuses installation there.
 - Confirmed cause: PowerShell emits ANSI color and wraps the error message
   across lines, breaking an exact substring assertion.
-- Resolution: normalize ANSI sequences and whitespace in the test before
+- Resolution: normalize ANSI sequences, diagnostic gutters and whitespace before
   checking the refusal reason; retain the nonzero-exit assertion and all guards.
 - Prevention: exercise the contracts on both Windows and Linux runners.
 

@@ -72,3 +72,24 @@ graphics driver, desktop environment or security policy. Linux binaries use the
 Ubuntu 22.04 build baseline and system-provided graphics/window-system libraries.
 Native package managers resolve declared dependencies; archives/AppImages still
 need compatible host drivers and window-system support.
+
+## Verified Build
+
+[Artifact-only run 46275946185](https://github.com/asad-albadi/LibraPix/actions/runs/46275946185)
+validated packaging implementation `aa4a197` on November 29, 2026:
+
+- Windows Server 2022: Inno Setup 6.7.1 compilation, installation into a path
+  containing spaces, same-version reinstall, shortcuts/registration, installed
+  executable startup, uninstall and preservation of sentinel user files.
+- Ubuntu 22.04: all four Linux formats, metadata/payload/checksums, extracted
+  AppImage and tarball startup under software-rendered X11, and native DEB
+  installation/startup/removal with user-state preservation.
+- Fedora 44 container: native RPM dependency resolution, installation, X11
+  startup, removal and user-state preservation.
+- Both platform jobs: formatting, workspace check, strict Clippy, workspace tests
+  and 17 packaging contract tests.
+
+This does not verify an older-to-newer-version upgrade, interactive GUI behavior,
+Wayland, hardware graphics, mounted-FUSE AppImage startup or every Linux distro.
+Packages are unsigned x86-64 builds. Manual-run artifacts are test downloads;
+the existing published 0.7.0 release was not modified.

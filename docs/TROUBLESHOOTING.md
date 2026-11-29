@@ -1,5 +1,25 @@
 # Troubleshooting
 
+## Packaging CI guard tests fail despite a correct refusal
+
+- Symptoms: Windows installer guard tests fail on the Linux runner even though
+  the script correctly refuses installation there.
+- Confirmed cause: PowerShell emits ANSI color and wraps the error message
+  across lines, breaking an exact substring assertion.
+- Resolution: normalize ANSI sequences and whitespace in the test before
+  checking the refusal reason; retain the nonzero-exit assertion and all guards.
+- Prevention: exercise the contracts on both Windows and Linux runners.
+
+## Stable CI toolchain reports an additional Clippy lint
+
+- Symptoms: strict CI Clippy fails on `unnecessary_sort_by` while an older local
+  stable compiler passes.
+- Confirmed cause: the hosted stable toolchain is Rust 1.100.0 with a newer lint.
+- Resolution: use `sort_by_key` for the same lowercased tag-name ordering; no
+  ordering semantics or MSRV change is intended.
+- Prevention: keep strict hosted checks and review compiler-version differences
+  rather than suppressing warnings or assuming local checks cover newer lints.
+
 ## Settings action clicks lost near a responsive breakpoint (resolved)
 
 - Status: resolved by isolating natural-height measurement from live widget state.

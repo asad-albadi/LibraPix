@@ -1,9 +1,15 @@
 """Non-installing contracts: python -m unittest discover -s packaging/tests."""
 from pathlib import Path
+import os
+import re
 import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def plain_error(value):
+    return " ".join(re.sub(r"\x1b\[[0-9;]*m", "", value).split())
 
 
 class WindowsPackaging(unittest.TestCase):
@@ -30,17 +36,16 @@ class WindowsPackaging(unittest.TestCase):
             "-Installer", "missing.exe", "-Portable", "missing.exe"],
             capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("disposable GitHub Actions", result.stderr)
+        self.assertIn("disposable GitHub Actions", plain_error(result.stderr))
 
     def test_install_switch_alone_does_not_allow_local_install(self):
-        import os
         env = dict(os.environ, GITHUB_ACTIONS="false", RUNNER_ENVIRONMENT="self-hosted")
         result = subprocess.run(["pwsh", "-NoProfile", "-File",
             str(ROOT / "packaging/test-windows.ps1"), "-Version", "0.7.0",
             "-Installer", "missing.exe", "-Portable", "missing.exe", "-AllowCiInstall"],
             capture_output=True, text=True, env=env)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("disposable GitHub Actions", result.stderr)
+        self.assertIn("disposable GitHub Actions", plain_error(result.stderr))
 
     def test_artifact_and_compiler_contract(self):
         script = (ROOT / "packaging/build-windows.ps1").read_text()

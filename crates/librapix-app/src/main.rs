@@ -4997,7 +4997,7 @@ fn refresh_details_tags(app: &mut Librapix, media_id: i64) {
             kind: tag.kind,
         })
         .collect::<Vec<_>>();
-    tags.sort_by(|left, right| left.name.to_lowercase().cmp(&right.name.to_lowercase()));
+    tags.sort_by_key(|tag| tag.name.to_lowercase());
     app.details_tags = tags;
     log_interaction_duration(
         "interaction.detail_tags.load.end",

@@ -9,10 +9,14 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def plain_error(value):
-    return " ".join(re.sub(r"\x1b\[[0-9;]*m", "", value).split())
+    return " ".join(re.sub(r"\x1b\[[0-9;]*m", "", value).replace("|", " ").split())
 
 
 class WindowsPackaging(unittest.TestCase):
+    def test_error_normalization_handles_powershell_wrapping(self):
+        self.assertIn("disposable GitHub Actions", plain_error(
+            "\x1b[31m    | disposable GitHub\n    | Actions hosted Windows runners.\x1b[0m"))
+
     def test_installer_ownership(self):
         script = (ROOT / "packaging/windows.iss").read_text()
         for required in ("PrivilegesRequired=lowest", "{localappdata}\\Programs\\LibraPix",

@@ -72,31 +72,29 @@
 
 ### Windows
 
-Installer-enabled builds provide `librapix-VERSION-windows-setup.exe`: run Setup,
+Download `librapix-0.7.1-windows-setup.exe` from [Releases](https://github.com/asad-albadi/LibraPix/releases/latest): run Setup,
 choose the install directory and optional desktop shortcut, then launch LibraPix
 from the Start menu. Installation is per user and does not need administrator
 rights. Install newer versions over the same installation. Uninstall through
 Windows Settings; your library data, settings, source media and shorts are kept.
 
-The standalone `librapix-VERSION-windows.exe` remains available. The published
-0.7.0 release still contains that standalone executable; installers and the
-additional Linux formats will ship with the next installer-enabled release.
-Until then, manual packaging builds are available as Actions artifacts. See the
+The standalone `librapix-0.7.1-windows.exe` remains available. Manual packaging
+builds are also available as Actions artifacts. See the
 [packaging guide](docs/packaging.md). Unsigned installers may show a Windows
 publisher/reputation warning.
 
 ### Linux
 
-Download `librapix-0.7.0-linux.AppImage` from [Releases](https://github.com/asad-albadi/LibraPix/releases/latest), make it executable, and run it from a graphical desktop:
+Download `librapix-0.7.1-linux.AppImage` from [Releases](https://github.com/asad-albadi/LibraPix/releases/latest), make it executable, and run it from a graphical desktop:
 
 ```bash
-chmod +x librapix-0.7.0-linux.AppImage
-./librapix-0.7.0-linux.AppImage
+chmod +x librapix-0.7.1-linux.AppImage
+./librapix-0.7.1-linux.AppImage
 ```
 
 Use the filename of the version you downloaded. Windows and Linux releases target x86-64. macOS packaging is currently disabled; no macOS download is provided.
 
-Installer-enabled Linux builds also provide `.deb` for Debian/Ubuntu, `.rpm` for
+Linux releases also provide `.deb` for Debian/Ubuntu, `.rpm` for
 RPM-family systems, and a `.tar.gz` portable bundle. Native packages integrate
 with the system launcher and preserve per-user state on removal. AppImage and
 tarball users still need compatible system graphics/window libraries. Consult
@@ -198,7 +196,7 @@ See [architecture overview](docs/architecture/overview.md), [message flow](docs/
 
 ## Status
 
-**Current release: 0.7.0.** This release delivers the centralized UI, persisted collapsible panes, refined dialogs and timeline rail, and INDEX branding. Windows executable and Linux AppImage builds are published through [GitHub Actions](.github/workflows/release.yml).
+**Current release: 0.7.1.** This packaging update adds a Windows Setup installer and Linux DEB, RPM and portable tarball alongside the Windows standalone executable and Linux AppImage. Packages and SHA-256 checksums are published through [GitHub Actions](.github/workflows/release.yml).
 
 Current boundaries:
 

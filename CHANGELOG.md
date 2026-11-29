@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-11-29
+
 ### Docs
 - Reworked the README into a product-first presentation with centered INDEX branding, badges, quick links, a screenshot hero, feature cards, release-download guidance, and expandable developer details.
 

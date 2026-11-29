@@ -1,5 +1,13 @@
 # Layers
 
+## Distribution boundary
+
+`packaging/` assembles and verifies platform distributions from an already-built
+application. It may install only owned program files, launcher entries and icons;
+it must not migrate or remove user libraries, app databases/configuration, cache,
+or generated shorts. CI publishes package outputs only after platform validation.
+See ADR 0026 and `docs/packaging.md`.
+
 ## App-local presentation boundary
 
 ADR 0025 defines the delivered design system inside `librapix-app`; there is no

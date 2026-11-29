@@ -4,6 +4,7 @@ This repository is documentation-driven. Architecture and operational decisions 
 
 ## Core
 
+- `docs/packaging.md`: Windows installer and Linux distribution formats, build/verification requirements, and release publication rules.
 - `docs/REPOSITORY_RULES.md`: repository-wide engineering rules.
 - `docs/AGENT_KNOWLEDGE_BASE.md`: single-file comprehensive system knowledge for AI agents.
 - `docs/branding.md`: branding assets, logo variants, and icon usage.

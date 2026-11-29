@@ -1,0 +1,5 @@
+# Linux packaging must remain executable by native bash after any checkout.
+packaging/*.sh text eol=lf
+packaging/linux/* text eol=lf
+packaging/*.desktop text eol=lf
+.github/workflows/*.yml text eol=lf

@@ -7,6 +7,10 @@ All notable changes to this project are documented in this file.
 ### Docs
 - Reworked the README into a product-first presentation with centered INDEX branding, badges, quick links, a screenshot hero, feature cards, release-download guidance, and expandable developer details.
 
+### Added
+- Added a Windows per-user Setup installer alongside the standalone executable, plus Linux AppImage, DEB, RPM and tarball build/verification scripts, platform checksums and artifact-only manual Actions builds. Release publication is gated on both platform jobs; existing published assets are not replaced.
+- Documented packaging ownership, user-data preservation, external video tools, platform scope, and validation boundaries in ADR 0026 and the packaging guide.
+
 ## [0.7.0] - 2026-11-11
 
 ### Added

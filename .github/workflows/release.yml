@@ -1,154 +1,181 @@
-name: Release
+name: Desktop packages
 
 on:
   release:
-    types: [created]
+    types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to upload assets to (e.g., 0.2.0)"
-        required: true
+        description: "Optional stable version; must match Cargo.toml. Manual runs never publish."
+        required: false
+        default: ""
         type: string
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: desktop-packages-${{ github.event.release.tag_name || github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-            asset_suffix: linux.AppImage
-            package: appimage
-
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            asset_suffix: windows.exe
-            package: exe
-
-          # macOS release packaging is temporarily disabled until
-          # codesigning/notarization is available in CI.
-          # - os: macos-latest
-          #   target: aarch64-apple-darwin
-          #   asset_suffix: macos-apple-silicon.dmg
-          #   package: dmg
-
-    runs-on: ${{ matrix.os }}
-
+  version:
+    runs-on: ubuntu-22.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - name: Validate distribution version
+        id: version
+        env:
+          PACKAGE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
+        run: |
+          version=$(python3 packaging/version.py --tag "$PACKAGE_TAG")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
+  windows:
+    needs: version
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
-
-      - name: Build
-        run: cargo build --release --target ${{ matrix.target }} -p librapix-app
-
-      - name: Package
-        shell: bash
+          targets: x86_64-pc-windows-msvc
+          components: rustfmt, clippy
+      - name: Packaging contract tests
+        run: python -m unittest discover -s packaging/tests -v
+      - name: Validate Rust workspace
+        shell: pwsh
         run: |
-          mkdir -p dist
-          BIN=target/${{ matrix.target }}/release/librapix-app
-          VERSION="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}"
-          VERSION="${VERSION#v}"
-          ASSET_NAME="librapix-${VERSION}-${{ matrix.asset_suffix }}"
-          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
-            BIN=$BIN.exe
-          fi
-
-          case "${{ matrix.package }}" in
-            exe)
-              cp "$BIN" "dist/$ASSET_NAME"
-              ;;
-            dmg)
-              APP_DIR="dist/LibraPix.app"
-              DMG_ROOT="dist/dmg-root"
-              mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources" "$DMG_ROOT"
-              cp "$BIN" "$APP_DIR/Contents/MacOS/librapix-app"
-              chmod +x "$APP_DIR/Contents/MacOS/librapix-app"
-              cp assets/logo/index/icon.icns "$APP_DIR/Contents/Resources/icon.icns"
-
-              printf '%s\n' \
-                '<?xml version="1.0" encoding="UTF-8"?>' \
-                '<!DOCTYPE plist PUBLIC "-//Apple Computer//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
-                '<plist version="1.0">' \
-                '  <dict>' \
-                '    <key>CFBundleName</key>' \
-                '    <string>LibraPix</string>' \
-                '    <key>CFBundleDisplayName</key>' \
-                '    <string>LibraPix</string>' \
-                '    <key>CFBundleIdentifier</key>' \
-                '    <string>com.librapix.app</string>' \
-                '    <key>CFBundleVersion</key>' \
-                "    <string>${VERSION}</string>" \
-                '    <key>CFBundleShortVersionString</key>' \
-                "    <string>${VERSION}</string>" \
-                '    <key>CFBundleExecutable</key>' \
-                '    <string>librapix-app</string>' \
-                '    <key>CFBundleIconFile</key>' \
-                '    <string>icon.icns</string>' \
-                '    <key>CFBundlePackageType</key>' \
-                '    <string>APPL</string>' \
-                '    <key>LSMinimumSystemVersion</key>' \
-                '    <string>11.0</string>' \
-                '  </dict>' \
-                '</plist>' \
-                > "$APP_DIR/Contents/Info.plist"
-
-              mv "$APP_DIR" "$DMG_ROOT/"
-              ln -s /Applications "$DMG_ROOT/Applications"
-              hdiutil create \
-                -volname "LibraPix" \
-                -srcfolder "$DMG_ROOT" \
-                -ov \
-                -format UDZO \
-                "dist/$ASSET_NAME"
-              rm -rf "$DMG_ROOT"
-              ;;
-            appimage)
-              APPDIR="dist/AppDir"
-              mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/applications"
-              cp "$BIN" "$APPDIR/usr/bin/librapix-app"
-              chmod +x "$APPDIR/usr/bin/librapix-app"
-
-              printf '%s\n' \
-                '#!/bin/sh' \
-                'HERE="$(dirname "$(readlink -f "$0")")"' \
-                'exec "$HERE/usr/bin/librapix-app" "$@"' \
-                > "$APPDIR/AppRun"
-              chmod +x "$APPDIR/AppRun"
-
-              printf '%s\n' \
-                '[Desktop Entry]' \
-                'Type=Application' \
-                'Name=LibraPix' \
-                'Exec=librapix-app' \
-                'Icon=librapix' \
-                'Categories=Graphics;Utility;' \
-                'Terminal=false' \
-                > "$APPDIR/librapix.desktop"
-              cp "$APPDIR/librapix.desktop" "$APPDIR/usr/share/applications/librapix.desktop"
-
-              cp assets/logo/index/icon-256.png "$APPDIR/librapix.png"
-              cp "$APPDIR/librapix.png" "$APPDIR/.DirIcon"
-
-              curl -L -o appimagetool.AppImage \
-                https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
-              chmod +x appimagetool.AppImage
-              ARCH=x86_64 ./appimagetool.AppImage --appimage-extract-and-run "$APPDIR" "dist/$ASSET_NAME"
-              ;;
-            *)
-              echo "Unknown package type: ${{ matrix.package }}"
-              exit 1
-              ;;
-          esac
-
-      - name: Upload to release
-        uses: softprops/action-gh-release@v2
+          cargo fmt --all -- --check
+          if ($LASTEXITCODE -ne 0) { throw 'Formatting failed' }
+          cargo check --workspace --locked
+          if ($LASTEXITCODE -ne 0) { throw 'Workspace check failed' }
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          if ($LASTEXITCODE -ne 0) { throw 'Clippy failed' }
+          cargo test --workspace --locked -- --test-threads=1
+          if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
+      - name: Build Windows executable
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc -p librapix-app
+      - name: Package installer and portable executable
+        shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ needs.version.outputs.version }}
+        run: ./packaging/build-windows.ps1 -Binary target/x86_64-pc-windows-msvc/release/librapix-app.exe -OutputDirectory dist/windows -Version $env:PACKAGE_VERSION
+      - name: Verify install, reinstall, startup, and uninstall
+        shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ needs.version.outputs.version }}
+        run: ./packaging/test-windows.ps1 -Installer "dist/windows/librapix-$env:PACKAGE_VERSION-windows-setup.exe" -Portable "dist/windows/librapix-$env:PACKAGE_VERSION-windows.exe" -Version $env:PACKAGE_VERSION -AllowCiInstall
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@v7
         with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}
-          files: dist/*
+          name: librapix-windows-x86_64
+          path: dist/windows/*
+          if-no-files-found: error
+      - name: Upload Windows verification logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: librapix-windows-package-diagnostics
+          path: artifacts/packaging/windows/
+          if-no-files-found: ignore
+
+  linux:
+    needs: version
+    runs-on: ubuntu-22.04
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install packaging and runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libssl-dev dpkg-dev rpm cpio desktop-file-utils \
+            patchelf file binutils curl wget xvfb xauth mesa-utils \
+            libgl1-mesa-dri libegl1-mesa libxkbcommon0 libxkbcommon-x11-0 \
+            libwayland-client0 libwayland-cursor0 libwayland-egl1 \
+            libx11-6 libxcursor1 libxi6 libxrandr2 libxrender1 libxcb1 \
+            libxcb-shape0 libxcb-xfixes0 libfuse2 dbus-x11 \
+            xdg-utils xdg-desktop-portal xdg-desktop-portal-gtk
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+          components: rustfmt, clippy
+      - name: Packaging contract tests
+        run: python3 -m unittest discover -s packaging/tests -v
+      - name: Validate Rust workspace
+        run: |
+          cargo fmt --all -- --check
+          cargo check --workspace --locked
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo test --workspace --locked -- --test-threads=1
+      - name: Build Linux executable
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu -p librapix-app
+      - name: Package Linux distributions
+        env:
+          PACKAGE_VERSION: ${{ needs.version.outputs.version }}
+        run: bash packaging/build-linux.sh target/x86_64-unknown-linux-gnu/release/librapix-app dist/linux "$PACKAGE_VERSION"
+      - name: Verify Linux packages and startup
+        env:
+          PACKAGE_VERSION: ${{ needs.version.outputs.version }}
+          LIBRAPIX_TEST_NATIVE: '1'
+        run: bash packaging/test-linux.sh dist/linux "$PACKAGE_VERSION"
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: librapix-linux-x86_64
+          path: dist/linux/*
+          if-no-files-found: error
+      - name: Upload Linux verification logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: librapix-linux-package-diagnostics
+          path: artifacts/packaging/linux/
+          if-no-files-found: ignore
+
+  rpm-install:
+    needs: [version, linux]
+    runs-on: ubuntu-22.04
+    container: fedora:44
+    steps:
+      - name: Install Fedora verification dependencies
+        run: dnf install -y git python3 rpm cpio tar gzip findutils diffutils sudo xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon mesa-dri-drivers
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: librapix-linux-x86_64
+          path: dist/linux
+      - name: Verify native RPM install and uninstall
+        env:
+          CI: 'true'
+          PACKAGE_VERSION: ${{ needs.version.outputs.version }}
+        run: bash packaging/linux/test-rpm-install.sh dist/linux "$PACKAGE_VERSION"
+      - name: Upload RPM verification logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: librapix-rpm-package-diagnostics
+          path: artifacts/packaging/linux/
+          if-no-files-found: ignore
+
+  publish:
+    if: github.event_name == 'release'
+    needs: [version, windows, linux, rpm-install]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: librapix-*-x86_64
+          merge-multiple: true
+          path: dist
+      - name: Upload validated assets to the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PACKAGE_VERSION: ${{ needs.version.outputs.version }}
+        run: gh release upload "$PACKAGE_VERSION" dist/*

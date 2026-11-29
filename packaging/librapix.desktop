@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LibraPix
+Comment=Browse and organize your local screenshots and recordings
+Exec=librapix-app
+TryExec=librapix-app
+Icon=librapix
+Categories=Graphics;Photography;
+Terminal=false
+StartupNotify=true

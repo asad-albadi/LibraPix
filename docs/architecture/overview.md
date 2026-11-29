@@ -23,6 +23,7 @@ Librapix is a desktop-first Rust application with strict internal boundaries.
 - Storage subsystem: `librapix-storage` (SQLite + migrations baseline).
 - Read-model query surface: `librapix-storage` read APIs over indexed media and tags.
 - Workspace orchestration: root virtual workspace.
+- Distribution packaging: platform scripts under `packaging/` own installer/archive generation and verification; `.github/workflows/release.yml` gates publication on validated Windows/Linux jobs. No application/storage behavior is owned by packaging (ADR 0026).
 
 ## Current branch focus
 

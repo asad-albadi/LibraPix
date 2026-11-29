@@ -357,3 +357,33 @@ This file tracks major direct dependencies that shape architecture and maintenan
   - Embeds `assets/logo/index/icon.ico` and `LibraPix` product metadata into `librapix-app.exe`.
 - Risks/tradeoffs:
   - Adds a Windows-only build-time dependency surface.
+
+## Desktop distribution tools (build-time only)
+
+- Inno Setup compiles the Windows per-user installer. The recipe targets the
+  runner-provided Inno Setup 6/7 command-line compiler instead of adding a Rust
+  installer framework. Runner tool versions are logged; the compatible 6-series
+  runner tool is retained to match PixelCraft's maintained installer approach.
+  No compiler is bundled into the application. MSI/WiX and NSIS were considered;
+  Inno matches the requested reference and straightforward per-user upgrades.
+- Linux packaging uses native `dpkg-deb`/`dpkg-shlibdeps`, RPM tooling, tar/gzip,
+  desktop-file-utils, and AppImage tooling. No Lua/WebP packaging dependency is
+  inherited from PixelCraft. System graphics/window libraries are distinct from
+  the optional external ffmpeg/ffprobe tools.
+- GitHub Actions checkout/upload/download artifact actions use the current
+  major lines verified through their official repositories for this workstream.
+  Manual runs produce artifacts only; actual releases are uploaded only after
+  both platform verification jobs succeed.
+- Official references consulted:
+  - https://jrsoftware.org/ishelp/topic_setup_appid.htm
+  - https://jrsoftware.org/ishelp/topic_setup_privilegesrequired.htm
+  - https://jrsoftware.org/ishelp/topic_setup_defaultdirname.htm
+  - https://www.debian.org/doc/debian-policy/ch-controlfields.html
+  - https://rpm.org/docs/4.20.x/manual/spec.html
+  - https://docs.appimage.org/packaging-guide/from-source/native-binaries.html
+  - https://github.com/actions/checkout
+  - https://github.com/actions/upload-artifact
+  - https://github.com/actions/download-artifact
+- Limits: unsigned Windows packages can trigger reputation warnings. Native
+  Linux dependencies reflect a build baseline, not every distribution. Neither
+  format installs video tools, changes source media, or deletes per-user data.

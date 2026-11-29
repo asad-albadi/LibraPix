@@ -72,7 +72,18 @@
 
 ### Windows
 
-Download `librapix-0.7.0-windows.exe` from [Releases](https://github.com/asad-albadi/LibraPix/releases/latest) and open it. This is the application executable, not an installer.
+Installer-enabled builds provide `librapix-VERSION-windows-setup.exe`: run Setup,
+choose the install directory and optional desktop shortcut, then launch LibraPix
+from the Start menu. Installation is per user and does not need administrator
+rights. Install newer versions over the same installation. Uninstall through
+Windows Settings; your library data, settings, source media and shorts are kept.
+
+The standalone `librapix-VERSION-windows.exe` remains available. The published
+0.7.0 release still contains that standalone executable; installers and the
+additional Linux formats will ship with the next installer-enabled release.
+Until then, manual packaging builds are available as Actions artifacts. See the
+[packaging guide](docs/packaging.md). Unsigned installers may show a Windows
+publisher/reputation warning.
 
 ### Linux
 
@@ -84,6 +95,13 @@ chmod +x librapix-0.7.0-linux.AppImage
 ```
 
 Use the filename of the version you downloaded. Windows and Linux releases target x86-64. macOS packaging is currently disabled; no macOS download is provided.
+
+Installer-enabled Linux builds also provide `.deb` for Debian/Ubuntu, `.rpm` for
+RPM-family systems, and a `.tar.gz` portable bundle. Native packages integrate
+with the system launcher and preserve per-user state on removal. AppImage and
+tarball users still need compatible system graphics/window libraries. Consult
+[package formats, build baseline and verification limits](docs/packaging.md)
+before choosing a download. Checksums accompany the package outputs.
 
 ### Video tools
 

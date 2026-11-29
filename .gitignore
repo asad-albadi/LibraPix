@@ -2,3 +2,6 @@
 /logs
 /artifacts
 .superpowers/
+/dist/
+/packaging/__pycache__/
+/packaging/tests/__pycache__/
